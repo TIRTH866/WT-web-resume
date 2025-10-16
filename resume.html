@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Resume Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-section, .preview-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .info-box {
+            background: #e8f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-box p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #e74c3c;
+        }
+
+        label .hint {
+            color: #999;
+            font-weight: normal;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .experience-item, .education-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .item-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .generate-btn, .download-btn, .clear-btn {
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .generate-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .generate-btn:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .download-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background: #2980b9;
+        }
+
+        .clear-btn {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .resume-preview {
+            background: white;
+            padding: 40px;
+            border: 1px solid #ddd;
+            min-height: 600px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 100px 20px;
+            font-size: 16px;
+        }
+
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .resume-header {
+            text-align: center;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .resume-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .resume-contact {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .resume-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .resume-item {
+            margin-bottom: 20px;
+            page-break-inside: avoid;
+        }
+
+        .resume-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .resume-item-title {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .resume-item-subtitle {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .resume-item-date {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .resume-item-description {
+            color: #444;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-tag {
+            background: #ecf0f1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .form-section, .download-btn, .generate-btn, .clear-btn, h1 {
+                display: none;
+            }
+            .preview-section {
+                box-shadow: none;
+                padding: 0;
+            }
+            .container {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT SIDE: INPUT FORM -->
+        <div class="form-section">
+            <h1>📝 Build Your Resume</h1>
+            
+            <div class="info-box">
+                <p><strong>👋 Welcome!</strong> Fill in your details below. Fields marked with <span style="color: #e74c3c;">*</span> are required. Click "Generate Resume" when done!</p>
+            </div>
+
+            <!-- PERSONAL INFO -->
+            <h2>👤 Personal Information</h2>
+            
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" id="fullName" placeholder="Example: John Doe">
+            </div>
+            
+            <div class="form-group">
+                <label>Email <span class="required">*</span></label>
+                <input type="email" id="email" placeholder="Example: john.doe@gmail.com">
+            </div>
+            
+            <div class="form-group">
+                <label>Phone Number <span class="hint">(optional)</span></label>
+                <input type="tel" id="phone" placeholder="Example: +91 98765 43210">
+            </div>
+            
+            <div class="form-group">
+                <label>Location <span class="hint">(optional)</span></label>
+                <input type="text" id="location" placeholder="Example: Mumbai, India">
+            </div>
+            
+            <div class="form-group">
+                <label>LinkedIn Profile <span class="hint">(optional)</span></label>
+                <input type="url" id="linkedin" placeholder="Example: linkedin.com/in/johndoe">
+            </div>
+            
+            <div class="form-group">
+                <label>About Me / Career Objective <span class="hint">(2-3 sentences)</span></label>
+                <textarea id="summary" placeholder="Example: A motivated computer science graduate seeking opportunities in software development. Passionate about web technologies and problem-solving. Eager to contribute to innovative projects."></textarea>
+            </div>
+
+            <!-- EDUCATION -->
+            <h2>🎓 Education</h2>
+            
+            <div class="education-item">
+                <div class="item-number">Education 1</div>
+                <div class="form-group">
+                    <label>Degree / Course Name</label>
+                    <input type="text" id="edu1-degree" placeholder="Example: Bachelor of Technology in Computer Science">
+                </div>
+                <div class="form-group">
+                    <label>College / University Name</label>
+                    <input type="text" id="edu1-school" placeholder="Example: XYZ University">
+                </div>
+                <div class="form-group">
+                    <label>Year / Duration</label>
+                    <input type="text" id="edu1-year" placeholder="Example: 2020 - 2024">
+                </div>
+                <div class="form-group">
+                    <label>Additional Details <span class="hint">(GPA, achievements)</span></label>
+                    <textarea id="edu1-info" placeholder="Example: CGPA: 8.5/10 | Dean's List 2023"></textarea>
+                </div>
+            </div>
+
+            <div class="education-item">
+                <div class="item-number">Education 2 <span class="hint" style="font-weight: normal;">(optional)</span></div>
+                <div class="form-group">
+                    <label>Degree / Course Name</label>
+                    <input type="text" id="edu2-degree" placeholder="Example: 12th Grade (HSC)">
+                </div>
+                <div class="form-group">
+                    <label>School Name</label>
+                    <input type="text" id="edu2-school" placeholder="Example: ABC High School">
+                </div>
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="text" id="edu2-year" placeholder="Example: 2020">
+                </div>
+                <div class="form-group">
+                    <label>Additional Details</label>
+                    <textarea id="edu2-info" placeholder="Example: Percentage: 85%"></textarea>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE -->
+            <h2>💼 Experience / Internships</h2>
+            <div class="info-box">
+                <p><strong>For Freshers:</strong> Include internships, projects, freelance work, or volunteer experience. If you have no experience yet, you can leave this section empty.</p>
+            </div>
+            
+            <div class="experience-item">
+                <div class="item-number">Experience 1 <span class="hint" style="font-weight: normal;">(optional)</span></div>
+                <div class="form-group">
+                    <label>Job Title / Role</label>
+                    <input type="text" id="exp1-title" placeholder="Example: Web Development Intern">
+                </div>
+                <div class="form-group">
+                    <label>Company / Organization Name</label>
+                    <input type="text" id="exp1-company" placeholder="Example: Tech Solutions Pvt Ltd">
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <input type="text" id="exp1-duration" placeholder="Example: June 2023 - August 2023">
+                </div>
+                <div class="form-group">
+                    <label>What did you do? <span class="hint">(key responsibilities)</span></label>
+                    <textarea id="exp1-desc" placeholder="Example: Developed responsive web pages using HTML, CSS, and JavaScript. Collaborated with team to implement new features. Improved website loading speed by 30%."></textarea>
+                </div>
+            </div>
+
+            <div class="experience-item">
+                <div class="item-number">Experience 2 <span class="hint" style="font-weight: normal;">(optional)</span></div>
+                <div class="form-group">
+                    <label>Job Title / Role</label>
+                    <input type="text" id="exp2-title" placeholder="Example: Campus Ambassador">
+                </div>
+                <div class="form-group">
+                    <label>Company / Organization Name</label>
+                    <input type="text" id="exp2-company" placeholder="Example: StartupXYZ">
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <input type="text" id="exp2-duration" placeholder="Example: Jan 2023 - May 2023">
+                </div>
+                <div class="form-group">
+                    <label>What did you do?</label>
+                    <textarea id="exp2-desc" placeholder="Example: Promoted brand on campus through social media. Organized tech events with 200+ participants."></textarea>
+                </div>
+            </div>
+
+            <!-- SKILLS -->
+            <h2>⚡ Skills</h2>
+            <div class="form-group">
+                <label>List your skills <span class="hint">(separate with commas)</span></label>
+                <textarea id="skills" placeholder="Example: HTML, CSS, JavaScript, Python, Java, React, Git, MySQL, Problem Solving, Team Work, Communication"></textarea>
+            </div>
+
+            <!-- BUTTONS -->
+            <button class="generate-btn" onclick="generateResume()">✨ Generate My Resume</button>
+            <button class="clear-btn" onclick="clearForm()">🗑️ Clear All Fields</button>
+        </div>
+
+        <!-- RIGHT SIDE: PREVIEW -->
+        <div class="preview-section">
+            <h1>👁️ Resume Preview</h1>
+            <div id="resumePreview" class="resume-preview">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📄</div>
+                    <p><strong>Your resume will appear here</strong></p>
+                    <p>Fill in your details on the left and click<br>"Generate My Resume"</p>
+                </div>
+            </div>
+            <button class="download-btn" onclick="downloadResume()">📥 Download as PDF</button>
+        </div>
+    </div>
+
+    <script>
+        function generateResume() {
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const location = document.getElementById('location').value.trim();
+            const linkedin = document.getElementById('linkedin').value.trim();
+            const summary = document.getElementById('summary').value.trim();
+            const skills = document.getElementById('skills').value.trim();
+
+            if (!name || !email) {
+                alert('⚠️ Please fill in at least your Name and Email!');
+                return;
+            }
+
+            let contactInfo = [];
+            if (email) contactInfo.push(email);
+            if (phone) contactInfo.push(phone);
+            if (location) contactInfo.push(location);
+            if (linkedin) contactInfo.push(linkedin);
+
+            let html = `
+                <div class="resume-header">
+                    <div class="resume-name">${name}</div>
+                    <div class="resume-contact">${contactInfo.join(' • ')}</div>
+                </div>
+            `;
+
+            if (summary) {
+                html += `
+                    <div class="resume-section">
+                        <div class="resume-section-title">Professional Summary</div>
+                        <div class="resume-item-description">${summary}</div>
+                    </div>
+                `;
+            }
+
+            const education = [];
+            for (let i = 1; i <= 2; i++) {
+                const degree = document.getElementById(`edu${i}-degree`)?.value.trim();
+                const school = document.getElementById(`edu${i}-school`)?.value.trim();
+                const year = document.getElementById(`edu${i}-year`)?.value.trim();
+                const info = document.getElementById(`edu${i}-info`)?.value.trim();
+                if (degree || school) {
+                    education.push({ degree, school, year, info });
+                }
+            }
+
+            if (education.length > 0) {
+                html += '<div class="resume-section"><div class="resume-section-title">Education</div>';
+                education.forEach(edu => {
+                    html += `
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <div class="resume-item-title">${edu.degree || 'Degree'}</div>
+                                <div class="resume-item-date">${edu.year || ''}</div>
+                            </div>
+                            <div class="resume-item-subtitle">${edu.school || ''}</div>
+                            ${edu.info ? `<div class="resume-item-description">${edu.info}</div>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            const experiences = [];
+            for (let i = 1; i <= 2; i++) {
+                const title = document.getElementById(`exp${i}-title`)?.value.trim();
+                const company = document.getElementById(`exp${i}-company`)?.value.trim();
+                const duration = document.getElementById(`exp${i}-duration`)?.value.trim();
+                const desc = document.getElementById(`exp${i}-desc`)?.value.trim();
+                if (title || company) {
+                    experiences.push({ title, company, duration, desc });
+                }
+            }
+
+            if (experiences.length > 0) {
+                html += '<div class="resume-section"><div class="resume-section-title">Experience</div>';
+                experiences.forEach(exp => {
+                    html += `
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <div class="resume-item-title">${exp.title || 'Position'}</div>
+                                <div class="resume-item-date">${exp.duration || ''}</div>
+                            </div>
+                            <div class="resume-item-subtitle">${exp.company || ''}</div>
+                            ${exp.desc ? `<div class="resume-item-description">${exp.desc}</div>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            if (skills) {
+                const skillArray = skills.split(',').map(s => s.trim()).filter(s => s);
+                if (skillArray.length > 0) {
+                    html += '<div class="resume-section"><div class="resume-section-title">Skills</div><div class="skill-list">';
+                    skillArray.forEach(skill => {
+                        html += `<span class="skill-tag">${skill}</span>`;
+                    });
+                    html += '</div></div>';
+                }
+            }
+
+            document.getElementById('resumePreview').innerHTML = html;
+            alert('✅ Resume generated successfully! You can now download it as PDF.');
+        }
+
+        function downloadResume() {
+            const preview = document.getElementById('resumePreview').innerHTML;
+            if (preview.includes('empty-state')) {
+                alert('⚠️ Please generate your resume first before downloading!');
+                return;
+            }
+            window.print();
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear all fields?')) {
+                document.querySelectorAll('input, textarea').forEach(field => field.value = '');
+                document.getElementById('resumePreview').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <p><strong>Your resume will appear here</strong></p>
+                        <p>Fill in your details on the left and click<br>"Generate My Resume"</p>
+                    </div>
+                `;
+                alert('✅ All fields cleared!');
+            }
+        }
+    </script>
+</body>
+</html>
